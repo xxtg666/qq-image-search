@@ -1,0 +1,16 @@
+{
+  "qq_sources": [],
+  "data_dir": "data",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "siglip_model": "google/siglip2-so400m-patch14-384",
+  "hf_endpoint": "https://hf-mirror.com",
+  "ocr_version": "PPOCRV6",
+  "ocr_workers": 6,
+  "embed_batch_size": 32,
+  "index_chunk_size": 200,
+  "auto_start_indexing": true,
+  "watch_realtime": true,
+  "default_search_mode": "hybrid",
+  "setup_completed": false
+}

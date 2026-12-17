@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QQ Image Search · 本地群图与表情包搜索</title>
+  <link rel="stylesheet" href="/static/style.css?v=3" />
+</head>
+<body>
+  <!-- Inline Lucide-style SVG Icon Sprite (100% offline, crisp 1.75px stroke) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/>
+      </symbol>
+      <symbol id="ico-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L6 19"/>
+      </symbol>
+      <symbol id="ico-image-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/>
+        <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/><circle cx="9" cy="9" r="1.8"/>
+      </symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </symbol>
+      <symbol id="ico-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+      </symbol>
+      <symbol id="ico-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+      </symbol>
+      <symbol id="ico-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
+      </symbol>
+      <symbol id="ico-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.9 15.5 8 21l-1.9-5.5L.5 13.5 6.1 11.6 8 6l1.9 5.6 5.6 1.9-5.6 2Z"/><path d="M19 3v4"/><path d="M21 5h-4"/><path d="M18 16v3"/><path d="M19.5 17.5h-3"/>
+      </symbol>
+      <symbol id="ico-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>
+      </symbol>
+      <symbol id="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="7 4 19 12 7 20 7 4"/>
+      </symbol>
+      <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+      </symbol>
+      <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+      </symbol>
+      <symbol id="ico-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9.5"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+      </symbol>
+      <symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+      </symbol>
+      <symbol id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </symbol>
+      <symbol id="ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </symbol>
+      <symbol id="ico-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </symbol>
+      <symbol id="ico-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6"/>
+      </symbol>
+      <symbol id="ico-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2.5"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 12h18"/><path d="M3 7.5h4"/><path d="M3 16.5h4"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>
+      </symbol>
+      <symbol id="ico-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>
+      </symbol>
+      <symbol id="ico-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="14" height="14" x="5" y="5" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v3"/><path d="M9 2v3"/><path d="M15 19v3"/><path d="M9 19v3"/><path d="M2 9h3"/><path d="M2 15h3"/><path d="M19 9h3"/><path d="M19 15h3"/>
+      </symbol>
+      <symbol id="ico-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>
+      </symbol>
+      <symbol id="ico-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--bg-elev)"/><circle cx="15" cy="12" r="2" fill="var(--bg-elev)"/><circle cx="10" cy="18" r="2" fill="var(--bg-elev)"/>
+      </symbol>
+      <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+      </symbol>
+      <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </symbol>
+      <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </symbol>
+      <symbol id="ico-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>
+      </symbol>
+      <symbol id="ico-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9.5"/><line x1="12" x2="12" y1="8" y2="12.5"/><circle cx="12" cy="16.2" r="0.6" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 12 18.4 5.6"/><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+      </symbol>
+      <symbol id="ico-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+      </symbol>
+      <symbol id="ico-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand" id="brandReset" title="重置筛选并返回最新图片">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6b8cff"/>
+                <stop offset="1" stop-color="#4f46e5"/>
+              </linearGradient>
+            </defs>
+            <rect width="28" height="28" rx="8" fill="url(#brandGrad)"/>
+            <rect x="6" y="6.5" width="12.5" height="10.5" rx="2.5" stroke="#fff" stroke-width="1.65" opacity="0.9"/>
+            <circle cx="9.8" cy="10.2" r="1.2" fill="#fff"/>
+            <path d="M7.2 15.2 10.6 12.1 13.4 14.7 15.5 12.8 17.5 14.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <circle cx="18.2" cy="18.2" r="3.8" fill="#12141a" stroke="#fff" stroke-width="1.65"/>
+            <path d="m21.1 21.1 2.2 2.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <div class="brand-copy">
+            <span class="brand-title">QQ Image Search</span>
+            <span class="brand-sub">SigLIP 2 · RapidOCR</span>
+          </div>
+        </div>
+
+        <div class="status-cluster">
+          <div class="status-pill" id="statusPill" title="点击打开索引与性能设置">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText" class="status-text">连接中...</span>
+            <span class="status-progress-bar"><span class="status-progress-fill" id="statusFill"></span></span>
+          </div>
+
+          <div class="tool-group">
+            <button class="icon-btn" id="btnToggleIndex" title="暂停 / 继续历史索引">
+              <svg class="ico"><use href="#ico-pause"></use></svg>
+            </button>
+            <button class="icon-btn" id="btnRescan" title="重新扫描 QQ 目录">
+              <svg class="ico"><use href="#ico-refresh"></use></svg>
+            </button>
+            <button class="icon-btn" id="btnSettings" title="设置中心">
+              <svg class="ico"><use href="#ico-settings"></use></svg>
+            </button>
+            <button class="icon-btn" id="btnWizard" title="新手向导与快捷键">
+              <svg class="ico"><use href="#ico-compass"></use></svg>
+            </button>
+            <button class="icon-btn" id="btnTheme" title="切换深浅色主题">
+              <svg class="ico"><use href="#ico-sun"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-row" id="dropZone">
+        <div class="search-box">
+          <svg class="ico ico-search-prefix"><use href="#ico-search"></use></svg>
+          <div class="image-query-chip hidden" id="imageQueryChip">
+            <img id="imageQueryPreview" alt="query" />
+            <span>以图搜图</span>
+            <button id="clearImageQuery" title="清除图片搜索">
+              <svg class="ico ico-xs"><use href="#ico-x"></use></svg>
+            </button>
+          </div>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="搜索图内文字、画面语义或 meme 场景（如：戴墨镜的猫 / 抽象 / 报错截图）…"
+            autocomplete="off"
+          />
+          <kbd class="search-kbd" id="searchKbd">/</kbd>
+          <button class="clear-btn hidden" id="btnClearText" title="清空搜索">
+            <svg class="ico ico-sm"><use href="#ico-x"></use></svg>
+          </button>
+          <label class="upload-btn" title="上传图片以图搜图（也支持直接 Ctrl+V 粘贴或拖拽）">
+            <input type="file" id="imageFileInput" accept="image/*" hidden />
+            <svg class="ico ico-sm"><use href="#ico-image-plus"></use></svg>
+            <span>以图搜图</span>
+          </label>
+          <button class="primary-btn" id="btnSearch">搜索</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group" id="modeGroup">
+          <button class="chip active" data-mode="hybrid" title="融合文字 OCR + 视觉语义">混合</button>
+          <button class="chip" data-mode="semantic" title="仅按画面内容语义搜索">画面</button>
+          <button class="chip" data-mode="ocr" title="仅搜索图中识别到的文字">文字</button>
+        </div>
+
+        <span class="divider"></span>
+
+        <div class="filter-group" id="sourceGroup">
+          <button class="chip active" data-source="all">全部来源</button>
+          <button class="chip" data-source="pic">群聊图片</button>
+          <button class="chip" data-source="emoji">表情包</button>
+        </div>
+
+        <span class="divider"></span>
+
+        <div class="filter-group" id="daysGroup">
+          <button class="chip active" data-days="0">全部时间</button>
+          <button class="chip" data-days="1">今天</button>
+          <button class="chip" data-days="3">近 3 天</button>
+          <button class="chip" data-days="7">近 7 天</button>
+          <button class="chip" data-days="30">近 30 天</button>
+        </div>
+
+        <select id="monthSelect" class="select-chip" title="按月份筛选">
+          <option value="all">所有月份</option>
+        </select>
+
+        <label class="toggle-chip">
+          <input type="checkbox" id="chkAnimated" />
+          <svg class="ico ico-xs"><use href="#ico-film"></use></svg>
+          <span>仅动图</span>
+        </label>
+
+        <label class="toggle-chip">
+          <input type="checkbox" id="chkHasText" />
+          <svg class="ico ico-xs"><use href="#ico-text"></use></svg>
+          <span>仅含文字</span>
+        </label>
+
+        <div class="result-meta" id="resultMeta"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon-wrap">
+        <svg class="ico ico-xl"><use href="#ico-image"></use></svg>
+      </div>
+      <div class="empty-title" id="emptyTitle">没有找到匹配的图片</div>
+      <div class="empty-desc" id="emptyDesc">试试换个关键词、切换“混合 / 画面 / 文字”检索模式，或放宽时间筛选。</div>
+      <button id="emptySetupBtn" class="primary-btn hidden" style="margin-top:18px">
+        <svg class="ico ico-sm"><use href="#ico-compass"></use></svg>
+        <span>打开新手配置向导</span>
+      </button>
+    </div>
+
+    <div id="gallery" class="masonry"></div>
+
+    <div class="load-more-wrap">
+      <button id="btnLoadMore" class="secondary-btn hidden">加载更多</button>
+    </div>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop" id="lbBackdrop"></div>
+    <div class="lightbox-card">
+      <button class="lb-close" id="lbClose" title="关闭 (Esc)">
+        <svg class="ico"><use href="#ico-x"></use></svg>
+      </button>
+      <button class="lb-nav lb-prev" id="lbPrev" title="上一张 (←)">
+        <svg class="ico ico-lg"><use href="#ico-chevron-left"></use></svg>
+      </button>
+      <button class="lb-nav lb-next" id="lbNext" title="下一张 (→)">
+        <svg class="ico ico-lg"><use href="#ico-chevron-right"></use></svg>
+      </button>
+
+      <div class="lb-media">
+        <img id="lbImage" alt="preview" />
+      </div>
+
+      <aside class="lb-side">
+        <div class="lb-actions">
+          <button class="primary-btn full-width" id="lbCopyAuto" title="快捷键 C">
+            <svg class="ico ico-sm"><use href="#ico-copy"></use></svg>
+            <span>复制到 QQ</span>
+            <kbd class="btn-kbd">C</kbd>
+          </button>
+          <div class="lb-action-row">
+            <button class="secondary-btn" id="lbCopyFile" title="以文件形式复制，保留动图与原文件">
+              <svg class="ico ico-xs"><use href="#ico-file"></use></svg>
+              <span>复制文件</span>
+            </button>
+            <button class="secondary-btn" id="lbSimilar">
+              <svg class="ico ico-xs"><use href="#ico-sparkles"></use></svg>
+              <span>找相似</span>
+            </button>
+            <button class="secondary-btn" id="lbReveal">
+              <svg class="ico ico-xs"><use href="#ico-folder-open"></use></svg>
+              <span>定位</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lb-section">
+          <div class="lb-section-title">文件元信息</div>
+          <dl class="meta-grid" id="lbMeta"></dl>
+        </div>
+
+        <div class="lb-section lb-ocr-section">
+          <div class="lb-section-head">
+            <span class="lb-section-title">OCR 识别文本</span>
+            <button class="mini-btn" id="lbCopyOcr">
+              <svg class="ico ico-xs"><use href="#ico-copy"></use></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre class="ocr-box" id="lbOcr"></pre>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Setup Wizard Modal -->
+  <div id="wizardModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="wizBackdrop"></div>
+    <div class="modal-card modal-wizard">
+      <div class="modal-header">
+        <div class="modal-head-copy">
+          <h2 class="modal-title">
+            <svg class="ico ico-accent"><use href="#ico-compass"></use></svg>
+            <span>快速配置向导</span>
+          </h2>
+          <p class="modal-sub">4 步完成配置，完全本地离线运行，零数据上传</p>
+        </div>
+        <button class="modal-close" id="wizClose" title="关闭">
+          <svg class="ico"><use href="#ico-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="stepper" id="wizStepper">
+        <div class="step-item active" data-step="1"><span class="step-num">1</span><span>环境自检</span></div>
+        <div class="step-item" data-step="2"><span class="step-num">2</span><span>QQ 目录</span></div>
+        <div class="step-item" data-step="3"><span class="step-num">3</span><span>模型与性能</span></div>
+        <div class="step-item" data-step="4"><span class="step-num">4</span><span>开始使用</span></div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Step 1 -->
+        <section class="wiz-pane" data-step="1">
+          <div class="info-banner">
+            <div class="info-banner-title">本地离线多模态搜图引擎</div>
+            <p>自动扫描 QQ NT 本地图片与表情包缓存（包含未点开原图的高清 <code>_720</code> 缓存和 <code>emoji-recv</code> 收藏表情），融合 <b>SigLIP 2</b> 画面语义与 <b>RapidOCR</b> 文本检索，秒找划过去的 meme。</p>
+          </div>
+          <div class="env-grid" id="wizEnvGrid">
+            <div class="env-card">正在检测本机硬件与模型状态...</div>
+          </div>
+        </section>
+
+        <!-- Step 2 -->
+        <section class="wiz-pane hidden" data-step="2">
+          <div class="pane-head-row">
+            <div>
+              <div class="pane-title">选择 QQ 图片目录</div>
+              <div class="pane-desc">自动识别本机 QQ NT 账号目录，也可手动粘贴路径或打开文件夹选择框。</div>
+            </div>
+            <button class="primary-btn" id="wizDetectBtn">
+              <svg class="ico ico-sm"><use href="#ico-radar"></use></svg>
+              <span>自动检测本机 QQ</span>
+            </button>
+          </div>
+
+          <div id="wizDetectedList" class="detected-list hidden"></div>
+
+          <div class="path-input-row">
+            <input type="text" id="wizPathInput" placeholder="粘贴 QQ 账号目录（如 D:\...\Tencent Files\QQ号）或直接粘贴 Pic 路径..." />
+            <button class="secondary-btn" id="wizBrowseBtn">
+              <svg class="ico ico-sm"><use href="#ico-folder-open"></use></svg>
+              <span>浏览</span>
+            </button>
+            <button class="secondary-btn" id="wizAddPathBtn">识别添加</button>
+          </div>
+
+          <div class="pane-title" style="margin-top:16px">已选图库目录</div>
+          <div id="wizSourcesList" class="source-list"></div>
+        </section>
+
+        <!-- Step 3 -->
+        <section class="wiz-pane hidden" data-step="3">
+          <div class="pane-title">视觉语义模型</div>
+          <div class="preset-grid" id="wizModelGrid"></div>
+
+          <div class="form-row-2" style="margin-top:16px">
+            <div class="field">
+              <label>HuggingFace 下载源</label>
+              <select id="wizHfEndpoint">
+                <option value="https://hf-mirror.com">国内镜像 hf-mirror.com（推荐）</option>
+                <option value="">HuggingFace 官方直连</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>索引性能档位</label>
+              <div class="seg-group" id="wizPerfGroup">
+                <button type="button" class="seg-btn" data-perf="quiet">安静省电</button>
+                <button type="button" class="seg-btn active" data-perf="balanced">均衡推荐</button>
+                <button type="button" class="seg-btn" data-perf="turbo">全力加速</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="offline-box" id="wizOfflineBox"></div>
+        </section>
+
+        <!-- Step 4 -->
+        <section class="wiz-pane hidden" data-step="4">
+          <div class="summary-box" id="wizSummaryBox"></div>
+
+          <div class="pane-title" style="margin-top:16px">常用操作与快捷键</div>
+          <div class="tips-grid">
+            <div class="tip-card">
+              <div class="tip-key">/</div>
+              <div><b>快速聚焦搜索</b><p>随时按 <code>/</code> 键跳到搜索框，支持中文描述画面和图内台词混搜。</p></div>
+            </div>
+            <div class="tip-card">
+              <div class="tip-key">Ctrl+V</div>
+              <div><b>粘贴 / 拖拽以图搜图</b><p>截一张图或复制任意表情包，直接在页面粘贴或拖入即可找同款。</p></div>
+            </div>
+            <div class="tip-card">
+              <div class="tip-key">C</div>
+              <div><b>一键发回 QQ（保动图）</b><p>悬停卡片点「复制」或大图按 <code>C</code>，静态图直贴位图，GIF 自动保留动画。</p></div>
+            </div>
+            <div class="tip-card">
+              <div class="tip-key">← →</div>
+              <div><b>倒序索引 + 实时监听</b><p>从最新日期往前建索引，刚划过的图优先可搜；新落盘图片 1 秒入库。</p></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button class="secondary-btn" id="wizPrevBtn">上一步</button>
+        <div class="modal-footer-right">
+          <button class="ghost-btn" id="wizSkipBtn">暂不配置</button>
+          <button class="primary-btn" id="wizNextBtn">
+            <span>下一步</span>
+            <svg class="ico ico-sm"><use href="#ico-arrow-right"></use></svg>
+          </button>
+          <button class="primary-btn hidden" id="wizFinishBtn">
+            <svg class="ico ico-sm"><use href="#ico-check"></use></svg>
+            <span>保存配置并开始</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="setBackdrop"></div>
+    <div class="modal-card modal-settings">
+      <div class="modal-header">
+        <div class="modal-head-copy">
+          <h2 class="modal-title">
+            <svg class="ico ico-accent"><use href="#ico-settings"></use></svg>
+            <span>设置中心</span>
+          </h2>
+          <p class="modal-sub">配置自动写入 <code>config.json</code>，大多数改动保存后即时生效</p>
+        </div>
+        <button class="modal-close" id="setClose" title="关闭">
+          <svg class="ico"><use href="#ico-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="settings-layout">
+        <nav class="settings-nav" id="setNav">
+          <button class="nav-tab active" data-tab="sources">
+            <svg class="ico ico-sm"><use href="#ico-folder"></use></svg>
+            <span>图库目录</span>
+          </button>
+          <button class="nav-tab" data-tab="models">
+            <svg class="ico ico-sm"><use href="#ico-cpu"></use></svg>
+            <span>模型与下载</span>
+          </button>
+          <button class="nav-tab" data-tab="perf">
+            <svg class="ico ico-sm"><use href="#ico-zap"></use></svg>
+            <span>性能与索引</span>
+          </button>
+          <button class="nav-tab" data-tab="general">
+            <svg class="ico ico-sm"><use href="#ico-sliders"></use></svg>
+            <span>外观与服务</span>
+          </button>
+        </nav>
+
+        <div class="settings-body">
+          <!-- Tab 1: Sources -->
+          <section class="set-pane" data-tab="sources">
+            <div class="pane-head-row">
+              <div>
+                <div class="pane-title">已配置的 QQ 图片源</div>
+                <div class="pane-desc">建议同时启用 <code>Pic</code>（群聊图片）与 <code>Emoji\emoji-recv</code>（表情包）。</div>
+              </div>
+              <button class="secondary-btn" id="setDetectBtn">
+                <svg class="ico ico-sm"><use href="#ico-radar"></use></svg>
+                <span>自动检测 QQ</span>
+              </button>
+            </div>
+
+            <div id="setDetectedList" class="detected-list hidden"></div>
+            <div id="setSourcesList" class="source-list"></div>
+
+            <div class="path-input-row" style="margin-top:12px">
+              <input type="text" id="setPathInput" placeholder="输入或粘贴 QQ 账号目录 / Pic / emoji-recv 路径..." />
+              <button class="secondary-btn" id="setBrowseBtn">
+                <svg class="ico ico-sm"><use href="#ico-folder-open"></use></svg>
+                <span>浏览</span>
+              </button>
+              <button class="secondary-btn" id="setAddPathBtn">添加</button>
+            </div>
+          </section>
+
+          <!-- Tab 2: Models -->
+          <section class="set-pane hidden" data-tab="models">
+            <div class="status-banner" id="setModelStatusBanner">正在读取模型状态...</div>
+
+            <div class="field">
+              <label>视觉向量模型（SigLIP 2）</label>
+              <select id="setSiglipModel">
+                <option value="google/siglip2-so400m-patch14-384">google/siglip2-so400m-patch14-384（旗舰推荐 · 4.3 GB）</option>
+                <option value="google/siglip2-base-patch16-384">google/siglip2-base-patch16-384（轻量高速 · 1.5 GB）</option>
+              </select>
+              <span class="field-hint">也可在 <code>config.json</code> 中填入任意 HuggingFace ID 或本地目录；切换不同维度模型需重启服务。</span>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label>HuggingFace 下载镜像（HF_ENDPOINT）</label>
+                <input type="text" id="setHfEndpoint" placeholder="留空直连，国内推荐 https://hf-mirror.com" />
+              </div>
+              <div class="field">
+                <label>RapidOCR 版本</label>
+                <select id="setOcrVersion">
+                  <option value="PPOCRV6">PP-OCRv6（推荐 · 中英日多语言）</option>
+                  <option value="PPOCRV5">PP-OCRv5（Mobile）</option>
+                  <option value="PPOCRV4">PP-OCRv4（Mobile）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="offline-box" id="setOfflineBox"></div>
+          </section>
+
+          <!-- Tab 3: Performance & Index -->
+          <section class="set-pane hidden" data-tab="perf">
+            <div class="field">
+              <div class="field-label-row">
+                <label for="setOcrWorkers">OCR 并发线程数</label>
+                <span class="range-val" id="setOcrWorkersVal">6</span>
+              </div>
+              <input type="range" id="setOcrWorkers" min="1" max="16" step="1" />
+              <span class="field-hint">建议设为 CPU 逻辑核数的 1/4 ~ 1/3，兼顾识别速度与前台流畅度。</span>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label for="setBatchSize">GPU 向量化批大小（Batch Size）</label>
+                <span class="range-val" id="setBatchVal">32</span>
+              </div>
+              <input type="range" id="setBatchSize" min="4" max="64" step="4" />
+              <span class="field-hint">8 GB 显存推荐 24–32；4–6 GB 显存推荐 8–16；纯 CPU 建议 4–8。</span>
+            </div>
+
+            <div class="field">
+              <label for="setChunkSize">单批次处理张数（Chunk Size）</label>
+              <input type="number" id="setChunkSize" min="20" max="1000" step="20" />
+            </div>
+
+            <div class="switch-list">
+              <label class="switch-row">
+                <span class="switch-copy">
+                  <b>启动时自动继续后台建索引</b>
+                  <small>从最新图片开始倒序补齐历史索引</small>
+                </span>
+                <input type="checkbox" class="toggle-switch" id="setAutoIndex" />
+              </label>
+              <label class="switch-row">
+                <span class="switch-copy">
+                  <b>实时监听 QQ 新图落盘（watchdog）</b>
+                  <small>群里刚划过去的图片约 1 秒内自动可搜</small>
+                </span>
+                <input type="checkbox" class="toggle-switch" id="setWatchRealtime" />
+              </label>
+            </div>
+
+            <div class="maint-box">
+              <div class="pane-title">索引与缓存维护</div>
+              <div class="maint-actions">
+                <button class="secondary-btn" id="setRescanBtn">
+                  <svg class="ico ico-xs"><use href="#ico-refresh"></use></svg>
+                  <span>重新扫描目录</span>
+                </button>
+                <button class="secondary-btn" id="setRetryFailedBtn">
+                  <svg class="ico ico-xs"><use href="#ico-zap"></use></svg>
+                  <span>重试失败图片</span>
+                </button>
+                <button class="secondary-btn" id="setClearCacheBtn">
+                  <svg class="ico ico-xs"><use href="#ico-trash"></use></svg>
+                  <span>清空缩略图缓存</span>
+                </button>
+                <button class="secondary-btn" id="setOpenDataBtn">
+                  <svg class="ico ico-xs"><use href="#ico-folder-open"></use></svg>
+                  <span>打开 data 目录</span>
+                </button>
+              </div>
+              <div class="field-hint" id="setMaintInfo" style="margin-top:10px"></div>
+            </div>
+          </section>
+
+          <!-- Tab 4: General & Appearance -->
+          <section class="set-pane hidden" data-tab="general">
+            <div class="form-row-2">
+              <div class="field">
+                <label>默认搜索模式</label>
+                <select id="setDefaultMode">
+                  <option value="hybrid">混合检索（文字 + 画面，推荐）</option>
+                  <option value="semantic">仅画面语义（SigLIP 2）</option>
+                  <option value="ocr">仅图内文字（OCR）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>界面主题</label>
+                <select id="setThemeSelect">
+                  <option value="dark">深色主题（Dark）</option>
+                  <option value="light">浅色主题（Light）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label>监听地址（Host）</label>
+                <input type="text" id="setHost" placeholder="127.0.0.1" />
+              </div>
+              <div class="field">
+                <label>端口（Port，下次启动生效）</label>
+                <input type="number" id="setPort" min="1024" max="65535" />
+              </div>
+            </div>
+
+            <div class="maint-box">
+              <div class="pane-title">快捷键与新手引导</div>
+              <div class="shortcut-list">
+                <div><kbd>/</kbd> 聚焦搜索框</div>
+                <div><kbd>Ctrl+V</kbd> 粘贴剪贴板图片以图搜图</div>
+                <div><kbd>C</kbd> 大图模式下复制当前图到 QQ</div>
+                <div><kbd>←</kbd> <kbd>→</kbd> <kbd>Esc</kbd> 切换 / 关闭大图</div>
+              </div>
+              <button class="secondary-btn" id="setReopenWizardBtn" style="margin-top:12px">
+                <svg class="ico ico-xs"><use href="#ico-compass"></use></svg>
+                <span>重新打开配置向导</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="restart-hint hidden" id="setRestartHint"></div>
+        <div class="modal-footer-right">
+          <button class="ghost-btn" id="setCancelBtn">取消</button>
+          <button class="primary-btn" id="setSaveBtn">
+            <svg class="ico ico-sm"><use href="#ico-save"></use></svg>
+            <span>保存设置</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drop Overlay -->
+  <div id="dropOverlay" class="drop-overlay hidden">
+    <div class="drop-overlay-box">
+      <svg class="ico ico-xl"><use href="#ico-image-plus"></use></svg>
+      <span>松开鼠标，立即以图搜图</span>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js?v=3"></script>
+  <script src="/static/settings.js?v=3"></script>
+</body>
+</html>

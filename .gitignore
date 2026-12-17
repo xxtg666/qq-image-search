@@ -1,0 +1,24 @@
+# Local virtual environment & caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Personal config (contains local QQ paths / QQ number)
+config.json
+
+# Runtime index database, caches & local downloaded models
+data/
+models/
+.hf_cache/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
